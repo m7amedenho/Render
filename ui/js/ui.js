@@ -1,5 +1,8 @@
 // أدوات الواجهة: عناصر، رسائل، نوافذ، حقول، جداول، تنسيق أرقام.
 import { lookups } from './api.js';
+import { iconize, iconizeHtml, EMOJI_RE } from './icons.js';
+export { icon } from './icons.js';
+export const setIcons = (s) => iconize(String(s)) || document.createTextNode(String(s));
 
 export function h(tag, attrs = {}, ...kids) {
   const el = document.createElement(tag);
@@ -8,14 +11,16 @@ export function h(tag, attrs = {}, ...kids) {
     if (k === 'class') el.className = v;
     else if (k === 'style' && typeof v === 'object') Object.assign(el.style, v);
     else if (k.startsWith('on') && typeof v === 'function') el.addEventListener(k.slice(2).toLowerCase(), v);
-    else if (k === 'html') el.innerHTML = v;
+    else if (k === 'html') el.innerHTML = iconizeHtml(v);
     else if (k === 'value') el.value = v;
     else if (v === true) el.setAttribute(k, '');
     else el.setAttribute(k, v);
   }
   for (const kid of kids.flat(Infinity)) {
     if (kid === null || kid === undefined || kid === false) continue;
-    el.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+    if (kid instanceof Node) { el.append(kid); continue; }
+    const s = String(kid);
+    el.append(tag === 'option' || tag === 'title' ? s.replace(EMOJI_RE, '') : (iconize(s) || document.createTextNode(s)));
   }
   return el;
 }

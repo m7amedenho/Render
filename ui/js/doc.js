@@ -1,7 +1,7 @@
 // شاشة المستندات: المقايسة/عرض السعر، طلب الأسعار، المبيعات، المشتريات، المستخلص.
 import { call, lookups, chooseFile } from './api.js';
 import { ctx } from './ctx.js';
-import { h, form, table, ok, bad, confirmBox, promptBox, modal, fmt, fmtQ, num, History, combo, refOptions } from './ui.js';
+import { h, setIcons, form, table, ok, bad, confirmBox, promptBox, modal, fmt, fmtQ, num, History, combo, refOptions } from './ui.js';
 import { DOCS, UNITS } from './defs.js';
 import { buildFilters, exportExcel, attachmentsPanel, addAttachment, quickAdd } from './crud.js';
 import { docHtml, preview, printNow, reportHtml } from './print.js';
@@ -66,8 +66,9 @@ export async function docPage(main, kind, id, preset = {}) {
   let dirty = false;
   let calcSeq = 0;
   let calcError = '';
-  const itemsRows = await lookups.get('items');
-  const itemById = new Map(itemsRows.map((r) => [r.id, r]));
+  let itemsRows = await lookups.get('items');
+  let itemById = new Map(itemsRows.map((r) => [r.id, r]));
+  async function refreshItems() { lookups.invalidate('items'); itemsRows = await lookups.get('items'); itemById = new Map(itemsRows.map((r) => [r.id, r])); }
 
   // ── الرأس ──
   const statusPill = h('span', { class: 'pill' });
@@ -116,7 +117,7 @@ export async function docPage(main, kind, id, preset = {}) {
   // ── تعريف الأعمدة ──
   const COLS = (() => {
     const itemCol = { key: 'item_id', label: 'الصنف', w: '220px', item: true };
-    const desc = { key: 'description', label: 'البيان', w: '' };
+    const desc = { key: 'description', label: 'البيان', w: '', desc: true };
     const unit = { key: 'unit', label: 'الوحدة', w: '90px', list: 'units-dl' };
     const qty = { key: 'qty', label: 'الكمية', w: '95px', n: true };
     const amount = { key: 'amount', label: 'الإجمالي', w: '120px', ro: true, money: true };
@@ -169,8 +170,21 @@ export async function docPage(main, kind, id, preset = {}) {
             value: l.item_id, placeholder: 'كود أو اسم...',
             options: () => refOptions('items', (r) => Number(r.active) !== 0 && (kind === 'quotation' || kind === 'rfq' || r.kind !== 'composite')),
             onChange: (v) => pickItem(i, v),
+            onAdd: (name) => newItemFromLine(i, name),
+            addLabel: 'تسجيل صنف جديد',
           });
           td.append(cb.el);
+        } else if (c.desc) {
+          const ta = h('textarea', { class: 'desc', rows: 1, placeholder: 'اكتب البيان بالتفصيل (المواصفات، الماركة، المقاس...)' });
+          ta.value = l.description ?? '';
+          const grow = () => { ta.style.height = 'auto'; ta.style.height = `${Math.max(ta.scrollHeight, 40)}px`; };
+          ta.addEventListener('input', () => { l.description = ta.value; grow(); updateStatus(i); touched(); });
+          setTimeout(grow, 0);
+          const status = h('div', { class: 'line-status' });
+          refs.status = status;
+          refs.tr = tr;
+          td.classList.add('desc-td');
+          td.append(ta, status);
         } else if (c.ro) {
           const span = h('div', { class: c.text ? '' : 'ro' }, c.text ? (l[c.key] ?? '') : c.qty ? fmtQ(l[c.key]) : fmt(l[c.key]));
           refs[c.key] = span;
@@ -201,6 +215,73 @@ export async function docPage(main, kind, id, preset = {}) {
       }
       rowRefs.push(refs);
       tbody.append(tr);
+      updateStatus(i);
+    });
+    updateUnlinkedBanner();
+  }
+
+  // حالة الربط بالصنف: واضحة لكل سطر
+  function updateStatus(i) {
+    const l = state.lines[i];
+    const refs = rowRefs[i];
+    if (!l || !refs || !refs.status) return;
+    const it = l.item_id ? itemById.get(Number(l.item_id)) : null;
+    refs.status.innerHTML = '';
+    const unlinked = !it && String(l.description || '').trim() !== '';
+    refs.tr.classList.toggle('unlinked', unlinked);
+    if (it) {
+      refs.status.append(h('span', { class: 'chip ok' }, `✓ صنف مسجّل: ${it.code || ''} — ${it.unit || ''}`));
+    } else if (l.item_id) {
+      refs.status.append(h('span', { class: 'chip bad' }, '⚠ الصنف المربوط اتحذف من الأصناف'));
+    } else if (unlinked) {
+      refs.status.append(
+        h('span', { class: 'chip bad' }, '⚠ الصنف ده مش متسجّل في الأصناف'),
+        h('button', { class: 'btn sm', onclick: () => newItemFromLine(i, l.description) }, '+ سجّله كصنف'));
+    }
+    updateUnlinkedBanner();
+  }
+  const unlinkedBanner = h('div', { class: 'calc-error hidden', style: { background: 'var(--warn-l)', color: '#8a5a00', borderColor: '#f0d48a' } });
+  errBox.after(unlinkedBanner);
+  function updateUnlinkedBanner() {
+    if (kind === 'extract') return;
+    const n = state.lines.filter((l) => !(l.item_id && itemById.get(Number(l.item_id))) && String(l.description || '').trim()).length;
+    unlinkedBanner.classList.toggle('hidden', n === 0);
+    unlinkedBanner.replaceChildren(setIcons(n ? `⚠ ${n} بند مش مربوط بصنف مسجّل (معلّم باللون البرتقالي). البنود دي مش هتتحسب في المخزون${kind === 'quotation' ? ' ولا هتتحدّث تكلفتها من الأسعار المعتمدة' : ''}. اضغط "+ سجّله كصنف" جنب البند.` : ''));
+  }
+  // تسجيل صنف جديد من سطر المستند وربطه بيه
+  function newItemFromLine(i, name) {
+    const l = state.lines[i];
+    return new Promise((resolve) => {
+      let done = false;
+      const frm = form([
+        { key: 'name', label: 'اسم الصنف', required: true, span: 2 },
+        { key: 'code', label: 'الكود', help: 'فاضي = تلقائي' },
+        { key: 'kind', label: 'النوع', type: 'select', noEmpty: true, options: Object.entries({ material: 'خامة / بضاعة', labor: 'عمالة', equipment: 'معدات', service: 'خدمة / مقاول باطن', composite: 'بند مركّب (تحليل سعر)' }) },
+        { key: 'unit', label: 'الوحدة', suggest: UNITS },
+        { key: 'cost_price', label: 'سعر التكلفة', type: 'money' },
+        { key: 'sale_price', label: 'سعر البيع', type: 'money' },
+      ], {
+        name: String(name || l?.description || '').trim(), kind: 'material', unit: l?.unit || '',
+        cost_price: kind === 'purchase' || kind === 'rfq' ? (l?.unit_price || 0) : (l?.unit_cost || 0),
+        sale_price: kind === 'sales' ? (l?.unit_price || 0) : 0,
+      });
+      const md = modal({
+        title: 'تسجيل صنف جديد وربطه بالبند',
+        body: frm.el,
+        foot: [h('button', { class: 'btn primary', onclick: async () => {
+          if (!frm.validate()) return;
+          try {
+            const it = await call('db_save', { entity: 'items', record: { ...frm.values(), use_approved_price: 1, active: 1 } });
+            await refreshItems();
+            done = true; md.close();
+            if (l) { l.item_id = it.id; l.item_code = it.code; if (!l.unit) l.unit = it.unit; if (!String(l.description || '').trim()) l.description = it.name; }
+            renderLines(); touched();
+            ok(`اتسجّل الصنف ${it.code} واترَبط بالبند`);
+            resolve(null);
+          } catch (e) { bad(e); }
+        } }, 'حفظ وربط'), h('button', { class: 'btn', onclick: () => md.close() }, 'إلغاء')],
+        onClose: () => { if (!done) resolve(null); },
+      });
     });
   }
 
@@ -333,7 +414,7 @@ export async function docPage(main, kind, id, preset = {}) {
   // ── أزرار الإجراءات ──
   function updateTitle() {
     const hd = state.header;
-    titleEl.textContent = `${def.icon} ${hd.id ? def.one : `${def.one} جديد`}: ${hd.number || ''}${kind === 'quotation' && hd.version > 1 ? ` (إصدار ${hd.version})` : ''}`;
+    titleEl.replaceChildren(setIcons(`${def.icon} ${hd.id ? def.one : `${def.one} جديد`}: ${hd.number || ''}${kind === 'quotation' && hd.version > 1 ? ` (إصدار ${hd.version})` : ''}`));
     statusPill.className = `pill ${hd.status}`;
     statusPill.textContent = def.statusMap[hd.status] || hd.status;
     actions.innerHTML = '';

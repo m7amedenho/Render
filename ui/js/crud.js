@@ -1,7 +1,7 @@
 // شاشات القوائم والنماذج العامة + Excel + المرفقات.
 import { call, lookups, pickSave, chooseFile } from './api.js';
 import { ctx } from './ctx.js';
-import { h, form, table, toast, ok, bad, confirmBox, modal, fmt, History, today, num, refOptions, field } from './ui.js';
+import { h, setIcons, form, table, toast, ok, bad, confirmBox, modal, fmt, History, today, num, refOptions, field } from './ui.js';
 import { ENTITIES, MAPS } from './defs.js';
 import { reportHtml, preview, printNow, recordHtml } from './print.js';
 import * as extras from './extras.js';
@@ -253,7 +253,7 @@ export async function formPage(main, entity, id, opts = {}) {
       if (andNew) { ctx.go(`#/${entity}/new?${Date.now()}`); return; }
       if (!id) { ctx.go(`#/${entity}/${saved.id}`); return; }
       rec = saved;
-      titleEl.textContent = `${def.icon} ${def.one}: ${rec.name || rec.title || rec.item_name || ''}`;
+      titleEl.replaceChildren(setIcons(`${def.icon} ${def.one}: ${rec.name || rec.title || rec.item_name || ''}`));
       await renderExtras();
     } catch (e) { bad(e); }
   }

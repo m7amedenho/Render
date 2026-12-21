@@ -1,3 +1,11 @@
+@font-face { font-family: "IBM Plex Sans Arabic"; font-style: normal; font-weight: 400; font-display: swap; src: url(../fonts/ibm-plex-sans-arabic-arabic-400-normal.woff2) format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC; }
+@font-face { font-family: "IBM Plex Sans Arabic"; font-style: normal; font-weight: 400; font-display: swap; src: url(../fonts/ibm-plex-sans-arabic-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: "IBM Plex Sans Arabic"; font-style: normal; font-weight: 500; font-display: swap; src: url(../fonts/ibm-plex-sans-arabic-arabic-500-normal.woff2) format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC; }
+@font-face { font-family: "IBM Plex Sans Arabic"; font-style: normal; font-weight: 500; font-display: swap; src: url(../fonts/ibm-plex-sans-arabic-latin-500-normal.woff2) format("woff2"); }
+@font-face { font-family: "IBM Plex Sans Arabic"; font-style: normal; font-weight: 600; font-display: swap; src: url(../fonts/ibm-plex-sans-arabic-arabic-600-normal.woff2) format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC; }
+@font-face { font-family: "IBM Plex Sans Arabic"; font-style: normal; font-weight: 600; font-display: swap; src: url(../fonts/ibm-plex-sans-arabic-latin-600-normal.woff2) format("woff2"); }
+@font-face { font-family: "IBM Plex Sans Arabic"; font-style: normal; font-weight: 700; font-display: swap; src: url(../fonts/ibm-plex-sans-arabic-arabic-700-normal.woff2) format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+0870-088E, U+0890-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC; }
+@font-face { font-family: "IBM Plex Sans Arabic"; font-style: normal; font-weight: 700; font-display: swap; src: url(../fonts/ibm-plex-sans-arabic-latin-700-normal.woff2) format("woff2"); }
 :root {
   --navy: #1f2933;
   --navy-2: #2b3742;
@@ -20,7 +28,7 @@
   --warn-l: #fff6df;
   --radius: 10px;
   --shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 1px 3px rgba(16, 24, 40, .08);
-  --font: "Segoe UI", "Tahoma", "Cairo", "Arial", sans-serif;
+  --font: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, Arial, sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -190,7 +198,20 @@ table.lines th { padding: 9px 6px; }
 table.lines input, table.lines select {
   width: 100%; border: 1px solid transparent; background: transparent; padding: 8px 8px; border-radius: 6px; min-height: 38px; outline: none;
 }
-table.lines input:hover { border-color: var(--line-2); background: #fff; }
+table.lines input, table.lines textarea { border-color: #d6dde5; background: #fff; }
+table.lines input:hover, table.lines textarea:hover { border-color: var(--line-2); }
+table.lines textarea.desc {
+  width: 100%; min-width: 300px; min-height: 40px; resize: none; overflow: hidden; line-height: 1.6; font-size: 15px;
+  border: 1px solid #d6dde5; border-radius: 6px; padding: 8px 10px; outline: none; background: #fff; font-weight: 500;
+}
+table.lines textarea.desc:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(251, 179, 33, .25); }
+table.lines td.desc-td { min-width: 320px; }
+table.lines tr.unlinked td { background: #fff7e8; }
+table.lines tr.unlinked textarea.desc { border-color: #f0b84a; }
+.line-status { display: flex; align-items: center; gap: 6px; margin-top: 4px; flex-wrap: wrap; }
+.chip { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 12px; font-weight: 600; }
+.chip.ok { background: var(--ok-l); color: var(--ok); }
+.chip.bad { background: #ffe9c7; color: #9a5b00; }
 table.lines input:focus { border-color: var(--accent); background: #fff; box-shadow: 0 0 0 2px rgba(251, 179, 33, .25); }
 table.lines input.n { text-align: left; direction: ltr; }
 table.lines tr.section-row td { background: var(--navy); color: #fff; }
@@ -367,3 +388,14 @@ table.lines .ro { padding: 8px; text-align: left; direction: ltr; white-space: n
   .nav-item { white-space: nowrap; }
   .form-grid .span-2 { grid-column: auto; }
 }
+
+/* ── أيقونات SVG (Lucide) ── */
+svg.ic { width: 1.15em; height: 1.15em; vertical-align: -0.2em; flex: none; stroke-width: 2; }
+.btn svg.ic, button svg.ic { margin-inline-end: 4px; }
+.line-actions svg.ic { margin: 0; }
+.sidebar svg.ic { width: 19px; height: 19px; opacity: .9; }
+h1 svg.ic, h2 svg.ic, h3 svg.ic { color: var(--accent-d); margin-inline-end: 4px; }
+.logo-mark { object-fit: contain; }
+.brand .logo { height: 46px; width: auto; }
+.login .lg .logo { height: 64px; width: auto; }
+.logo-preview .logo-mark, .logo-preview > img { max-height: 100px; }

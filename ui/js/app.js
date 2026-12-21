@@ -28,7 +28,6 @@ let mainEl, toolbarEl, sidebarEl, brandEl;
 
 // ───────── التشغيل ─────────
 async function boot() {
-  try { ctx.logoSvg = await (await fetch('img/logo.svg')).text(); } catch { ctx.logoSvg = ''; }
   try { ctx.settings = await call('settings_get'); } catch (e) { app.innerHTML = `<div style="padding:40px">${esc(e.message)}</div>`; return; }
   ctx.user = await call('current_user');
   if (!ctx.user) return loginScreen();
@@ -87,7 +86,7 @@ function startApp() {
 }
 
 function renderBrand() {
-  brandEl.innerHTML = `${ctx.settings.logo ? `<img class="logo-img" src="${ctx.settings.logo}" alt="">` : logoHtml('logo')}<h1>برنامج المقايسات<small>${esc(ctx.settings.company_name || 'Render')}</small></h1>`;
+  brandEl.innerHTML = `${ctx.settings.logo ? `<img class="logo-img" src="${ctx.settings.logo}" alt="">` : logoHtml('logo', true)}<h1>برنامج المقايسات<small>${esc(ctx.settings.company_name || 'Render')}</small></h1>`;
   brandEl.style.cursor = 'pointer';
   brandEl.onclick = () => ctx.go('#/dashboard');
 }

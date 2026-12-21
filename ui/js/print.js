@@ -2,10 +2,12 @@
 import { ctx } from './ctx.js';
 import { h, esc, fmt, fmtQ, amountWords, modal, today } from './ui.js';
 import { MAPS, DOCS } from './defs.js';
+import { iconizeHtml } from './icons.js';
 
-export function logoHtml(cls = 'lg') {
+/** onDark = true للخلفيات الغامقة (الشريط العلوي) */
+export function logoHtml(cls = 'lg', onDark = false) {
   if (ctx.settings.logo) return `<img class="${cls}" src="${ctx.settings.logo}" alt="logo">`;
-  return (ctx.logoSvg || '').replace('<svg ', `<svg class="${cls}" `);
+  return `<img class="${cls} logo-mark" src="img/logo-${onDark ? 'white' : 'navy'}.png" alt="Render">`;
 }
 
 export function companyHeader() {
@@ -178,7 +180,7 @@ export function recordHtml(title, defs, rec) {
 
 export function printNow(html) {
   const root = document.getElementById('print-root');
-  root.innerHTML = `<div class="page">${html}</div>`;
+  root.innerHTML = iconizeHtml(`<div class="page">${html}</div>`);
   setTimeout(() => { window.print(); }, 60);
 }
 
