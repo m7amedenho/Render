@@ -54,7 +54,7 @@ function loginScreen(msg = '') {
     h('div', { class: 'field' }, h('label', {}, 'كلمة السر'), p),
     err,
     h('button', { class: 'btn primary', onclick: go }, 'دخول'),
-    h('div', { class: 'hint' }, 'أول مرة؟ اسم المستخدم: ', h('b', {}, 'admin'), ' وكلمة السر: ', h('b', {}, 'admin'), ' — وغيّرها بعد الدخول.'))));
+  )));
   setTimeout(() => u.focus(), 50);
 }
 
