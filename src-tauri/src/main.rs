@@ -676,6 +676,24 @@ fn backup_restore(s: State<AppState>, path: String) -> R<String> {
 }
 
 #[tauri::command]
+fn open_url(url: String) -> R<()> {
+    let ok = url.starts_with("https://www.linkedin.com/") || url.starts_with("https://wa.me/");
+    if !ok {
+        return Err("رابط غير مسموح".into());
+    }
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        std::process::Command::new("rundll32")
+            .args(["url.dll,FileProtocolHandler", &url])
+            .creation_flags(0x0800_0000)
+            .spawn()
+            .map_err(|e| e.to_string())?;
+    }
+    Ok(())
+}
+
+#[tauri::command]
 fn db_info(s: State<AppState>) -> R<Value> {
     user_of(&s)?;
     let size = std::fs::metadata(&s.db_path).map(|m| m.len()).unwrap_or(0);
@@ -770,6 +788,7 @@ fn main() {
             backup_create,
             backup_restore,
             db_info,
+            open_url,
         ])
         .run(tauri::generate_context!())
         .expect("error while running Render BOQ");

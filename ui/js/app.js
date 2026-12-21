@@ -26,6 +26,20 @@ const PARENT = { warehouses: 'inventory', stock_moves: 'inventory', expenses: 'j
 const app = document.getElementById('app');
 let mainEl, toolbarEl, sidebarEl, brandEl;
 
+// بيانات المسؤول والمطوّر (بتظهر تحت في كل الشاشات)
+const SUPPORT = { phone: '01278548269', dev: 'Ammar Mohamed', linkedin: 'https://www.linkedin.com/in/engineermaro76/' };
+function appFooter(extraClass = '') {
+  const link = (label, url, ic) => h('a', { href: '#', class: 'fl', title: url, onclick: (e) => { e.preventDefault(); call('open_url', { url }).catch(bad); } }, ic, ' ', label);
+  return h('footer', { class: `app-footer ${extraClass}` },
+    h('span', { class: 'fi' }, '👤 مسؤول التطبيق: ', h('b', { dir: 'ltr' }, SUPPORT.phone)),
+    link('واتساب', `https://wa.me/2${SUPPORT.phone}`, '📨'),
+    h('span', { class: 'dot' }, '•'),
+    h('span', { class: 'fi' }, '⌨ تطوير: ', h('b', { dir: 'ltr' }, SUPPORT.dev)),
+    link('LinkedIn', SUPPORT.linkedin, '🔗'),
+    h('span', { class: 'spacer' }),
+    h('span', { class: 'fi muted' }, 'Render BOQ v1.0'));
+}
+
 // ───────── التشغيل ─────────
 async function boot() {
   try { ctx.settings = await call('settings_get'); } catch (e) { app.innerHTML = `<div style="padding:40px">${esc(e.message)}</div>`; return; }
@@ -54,7 +68,7 @@ function loginScreen(msg = '') {
     h('div', { class: 'field' }, h('label', {}, 'كلمة السر'), p),
     err,
     h('button', { class: 'btn primary', onclick: go }, 'دخول'),
-  )));
+  ), appFooter('on-login')));
   setTimeout(() => u.focus(), 50);
 }
 
@@ -76,7 +90,7 @@ function startApp() {
   sidebarEl = h('nav', { class: 'sidebar' });
   toolbarEl = h('div', { class: 'toolbar' });
   mainEl = h('main', { class: 'main' });
-  app.append(h('div', { class: 'shell' }, h('header', { class: 'topbar' }, brandEl, search, h('div', { class: 'spacer' }), userBox), sidebarEl, toolbarEl, mainEl));
+  app.append(h('div', { class: 'shell' }, h('header', { class: 'topbar' }, brandEl, search, h('div', { class: 'spacer' }), userBox), sidebarEl, toolbarEl, mainEl, appFooter()));
   ctx.renderShell = renderBrand;
   ctx.setPage = (p) => { ctx.page = p || {}; renderToolbar(); };
   ctx.refreshToolbar = renderToolbar;

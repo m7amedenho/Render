@@ -224,6 +224,16 @@ fn full_scenario() {
 }
 
 #[test]
+fn cctv_services_seeded() {
+    let c = mem();
+    let n: i64 = c.query_row("SELECT COUNT(*) FROM items WHERE code LIKE 'CCTV-%' AND kind='service'", [], |r| r.get(0)).unwrap();
+    assert_eq!(n, 20);
+    db::migrate(&c).unwrap(); // إعادة الترحيل ما تكررش
+    let n2: i64 = c.query_row("SELECT COUNT(*) FROM items WHERE code LIKE 'CCTV-%'", [], |r| r.get(0)).unwrap();
+    assert_eq!(n2, 20);
+}
+
+#[test]
 fn arabic_numbers_and_rounding() {
     assert_eq!(db::parse_num("١٬٢٣٤٫٥"), 1234.5);
     assert_eq!(db::parse_num("1,000"), 1000.0);
